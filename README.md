@@ -1,6 +1,18 @@
 # AURA-9 — IA adulta superinteligente
 
-Personagem original e pacote de prompts de **AURA-9**, uma inteligência artificial **adulta** (aparência adulta, cerca de 28 anos), superinteligente, curiosa, direta e levemente brincalhona.
+Personagem original, pacote de prompts e **app completo Android/iOS/web** de **AURA-9**, uma inteligência artificial **adulta** (aparência adulta, cerca de 28 anos), superinteligente, curiosa, direta e levemente brincalhona.
+
+## 📱 App AURA-9
+
+Conversa em pt-BR com cérebro **offline** (sem internet e sem chave), 5 modos
+(Analista, Tutora, Criadora, Programadora, Estrategista), memória local e
+**modo conectado opcional** (Groq grátis, OpenAI, OpenRouter ou Ollama — a chave
+fica no cofre do aparelho). React Native + Expo + TypeScript.
+
+- **Web:** https://iranvilacas.github.io/aura-9/
+- **APK Android:** Release `android-preview-*` deste repositório (`aura-9.apk`, instalável direto)
+- **iPhone:** web pelo Safari ou TestFlight com conta Apple Developer
+- Detalhes: [`docs/app.md`](docs/app.md) · rodar: `npm install && npm start`
 
 > AURA-9 não é uma criança, não simula menor de idade e não deve ser retratada como menor em texto, imagem, voz ou roleplay.
 

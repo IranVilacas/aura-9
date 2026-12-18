@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+dist-web/
+.test-dist/
+android/
+ios/
+*.log
+.env
+.env.*
+!.env.example
