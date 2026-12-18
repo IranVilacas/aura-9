@@ -44,6 +44,12 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # expo-secure-store ~15 está defasado para o SDK 58 e quebra o R8
+      # (AnyTypeProvider ausente). Alinha só no runner; o repo deve
+      # receber o mesmo ajuste no package.json/lockfile depois.
+      - name: Alinhar expo-secure-store ao SDK
+        run: npx expo install expo-secure-store
+
       - name: Typecheck e testes
         run: |
           npm run typecheck
@@ -123,9 +129,14 @@ jobs:
       - name: Gerar projeto Android (Expo prebuild)
         run: npx expo prebuild --platform android --clean --no-install
 
+      # Preview sem R8/minificação: build mais rápido e sem depender
+      # das regras de shrink de todas as libs nativas.
       - name: Compilar APK release (preview)
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        run: >-
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          -Pandroid.enableMinifyInReleaseBuilds=false
+          -Pandroid.enableShrinkResourcesInReleaseBuilds=false
 
       - name: Preparar aura-9.apk e checksum
         id: meta
