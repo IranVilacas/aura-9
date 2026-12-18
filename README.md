@@ -56,3 +56,12 @@ fica no cofre do aparelho). React Native + Expo + TypeScript.
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE). Personagem e textos originais deste repositório.
+
+---
+<!-- marca-iran-vilacas -->
+### ✦ Marca do autor
+
+**Iran Vilacas** — Analista de Desenvolvimento Jr. | Sistemas de Informação  
+[GitHub](https://github.com/IranVilacas) · [LinkedIn](https://www.linkedin.com/in/iran-vilacas-0ba99320a/) · Rio das Ostras/RJ, Brasil
+
+> Construído com curiosidade, código e persistência. — **Iran Vilacas**
