@@ -1,0 +1,129 @@
+name: Android Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publicar o APK como Release (prerelease)
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-preview
+  cancel-in-progress: false
+
+env:
+  CI: "1"
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  build:
+    name: Gerar APK preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Typecheck e testes
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Gerar projeto Android (Expo prebuild)
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Compilar APK release (preview)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Preparar aura-9.apk e checksum
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          test -n "$apk"
+          cp "$apk" aura-9.apk
+          sha256sum aura-9.apk > aura-9.apk.sha256
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$apksigner" verify --print-certs aura-9.apk
+          version="$(node -p "require('./app.json').expo.version")"
+          tag="android-preview-v${version}-${GITHUB_RUN_NUMBER}"
+          size="$(du -h aura-9.apk | cut -f1)"
+          sha="$(cut -d' ' -f1 aura-9.apk.sha256)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          ls -lh aura-9.apk aura-9.apk.sha256
+
+      - name: Enviar artefato do workflow
+        uses: actions/upload-artifact@v7
+        with:
+          name: aura-9-android-preview-${{ github.run_number }}
+          path: |
+            aura-9.apk
+            aura-9.apk.sha256
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publicar Release do APK
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          SIZE: ${{ steps.meta.outputs.size }}
+          SHA256: ${{ steps.meta.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            "APK preview do Aura-9 v${VERSION} para instalação direta no Android." \
+            "" \
+            "- Arquivo: \`aura-9.apk\` (${SIZE})" \
+            "- Pacote: \`br.com.aura9.app\`" \
+            "- SHA-256: \`${SHA256}\`" \
+            "- Commit: \`${GITHUB_SHA}\`" \
+            "- Assinatura: preview/debug do template Expo (não é a assinatura de produção da Play Store)." \
+            "" \
+            "Baixe \`aura-9.apk\` abaixo e permita a instalação de apps desconhecidos, se o Android pedir." \
+            > release-notes.md
+          gh release create "$TAG" aura-9.apk aura-9.apk.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Aura-9 Android Preview v${VERSION} (#${GITHUB_RUN_NUMBER})" \
+            --notes-file release-notes.md \
+            --prerelease
+
+      - name: Resumo do APK
+        shell: bash
+        run: |
+          printf '%s\n' \
+            "## Aura-9 Android Preview" \
+            "" \
+            "- APK: \`aura-9.apk\` (${{ steps.meta.outputs.size }})" \
+            "- Versão: ${{ steps.meta.outputs.version }}" \
+            "- SHA-256: \`${{ steps.meta.outputs.sha256 }}\`" \
+            "- Release: https://github.com/${{ github.repository }}/releases/tag/${{ steps.meta.outputs.tag }}" \
+            "- Download direto: https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/aura-9.apk" \
+            >> "$GITHUB_STEP_SUMMARY"
