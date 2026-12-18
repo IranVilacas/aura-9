@@ -49,6 +49,77 @@ jobs:
           npm run typecheck
           npm test
 
+      # O app.json referencia assets/*.png que ainda não estão no repo.
+      # Gera placeholders só no runner; assets reais têm prioridade.
+      - name: Gerar assets placeholder se ausentes
+        shell: bash
+        run: |
+          mkdir -p assets
+          node <<'NODE'
+          const fs = require('fs');
+          const zlib = require('zlib');
+          function crc32(buf) {
+            let table = crc32.table;
+            if (!table) {
+              table = crc32.table = [];
+              for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+                table[n] = c >>> 0;
+              }
+            }
+            let crc = 0xffffffff;
+            for (const b of buf) crc = table[(crc ^ b) & 255] ^ (crc >>> 8);
+            return (crc ^ 0xffffffff) >>> 0;
+          }
+          function chunk(type, data) {
+            const len = Buffer.alloc(4);
+            len.writeUInt32BE(data.length);
+            const td = Buffer.concat([Buffer.from(type), data]);
+            const crc = Buffer.alloc(4);
+            crc.writeUInt32BE(crc32(td));
+            return Buffer.concat([len, td, crc]);
+          }
+          function png(size) {
+            const raw = Buffer.alloc((size * 3 + 1) * size);
+            for (let y = 0; y < size; y++) {
+              const o = y * (size * 3 + 1);
+              for (let x = 0; x < size; x++) {
+                const p = o + 1 + x * 3;
+                const dx = x - size / 2;
+                const dy = y - size / 2;
+                const c = dx * dx + dy * dy < (size * 0.28) ** 2 ? [124, 92, 255] : [11, 16, 32];
+                raw[p] = c[0];
+                raw[p + 1] = c[1];
+                raw[p + 2] = c[2];
+              }
+            }
+            const ihdr = Buffer.alloc(13);
+            ihdr.writeUInt32BE(size, 0);
+            ihdr.writeUInt32BE(size, 4);
+            ihdr[8] = 8;
+            ihdr[9] = 2;
+            return Buffer.concat([
+              Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+              chunk('IHDR', ihdr),
+              chunk('IDAT', zlib.deflateSync(raw)),
+              chunk('IEND', Buffer.alloc(0)),
+            ]);
+          }
+          const files = [
+            ['assets/icon.png', 1024],
+            ['assets/adaptive-icon.png', 1024],
+            ['assets/splash-icon.png', 1024],
+            ['assets/favicon.png', 48],
+          ];
+          for (const [file, size] of files) {
+            if (!fs.existsSync(file)) {
+              fs.writeFileSync(file, png(size));
+              console.log('placeholder gerado:', file);
+            }
+          }
+          NODE
+
       - name: Gerar projeto Android (Expo prebuild)
         run: npx expo prebuild --platform android --clean --no-install
 
