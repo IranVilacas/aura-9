@@ -35,5 +35,5 @@
     "postinstall": "node scripts/generate-assets.js",
     "assets": "node scripts/generate-assets.js"
   },
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

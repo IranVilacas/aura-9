@@ -11,6 +11,7 @@ export interface ProviderPreset {
 }
 
 export const PRESETS: ProviderPreset[] = [
+  { id: 'gemini', name: 'Gemini (Google AI Studio)', endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-3.5-flash-lite', hint: 'Chave grátis em aistudio.google.com/apikey — cole só aqui no app' },
   { id: 'groq', name: 'Groq (grátis)', endpoint: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-120b', hint: 'Chave grátis em console.groq.com' },
   { id: 'openai', name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', hint: 'Chave em platform.openai.com' },
   { id: 'openrouter', name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'meta-llama/llama-3.3-70b-instruct:free', hint: 'Modelos grátis em openrouter.ai' },
@@ -31,7 +32,7 @@ export interface ApiSettings {
 }
 
 export const DEFAULT_SETTINGS: ApiSettings = {
-  providerId: 'groq',
+  providerId: 'gemini',
   endpoint: PRESETS[0].endpoint,
   model: PRESETS[0].model,
   useApi: false,

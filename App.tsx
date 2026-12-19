@@ -260,7 +260,7 @@ export default function App() {
         <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
           <Text style={styles.h2}>Modelo conectado (opcional)</Text>
           <Text style={styles.note}>
-            Sem chave, a AURA-9 responde offline. Com chave (ex.: Groq grátis), ela usa um modelo
+            Sem chave, a AURA-9 responde offline. Com chave (ex.: Gemini ou Groq grátis), ela usa um modelo
             de verdade. A chave fica no cofre do aparelho — nunca é enviada para outro lugar além
             do provedor escolhido.
           </Text>
@@ -299,7 +299,7 @@ export default function App() {
             onChangeText={setApiKey}
             secureTextEntry
             autoCapitalize="none"
-            placeholder="sk-… / gsk_…"
+            placeholder="Cole sua chave aqui"
             placeholderTextColor="#64748b"
           />
           <Pressable
@@ -325,7 +325,7 @@ export default function App() {
           </Pressable>
           {!!notice && <Text style={styles.note}>{notice}</Text>}
           <Text style={styles.note}>
-            AURA-9 v1.0.0 · IA adulta (28 anos), personagem original · Android, iOS e web · MIT
+            AURA-9 v1.0.2 · IA adulta (28 anos), personagem original · Android, iOS e web · MIT
           </Text>
         </ScrollView>
       )}
