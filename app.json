@@ -1,1 +1,53 @@
-{"expo":{"android":{"adaptiveIcon":{"backgroundColor":"#0b1020","foregroundImage":"./assets/adaptive-icon.png"},"package":"br.com.aura9.app","versionCode":1},"experiments":{"baseUrl":"/aura-9"},"icon":"./assets/icon.png","ios":{"buildNumber":"1","bundleIdentifier":"br.com.aura9.app","config":{"usesNonExemptEncryption":false},"privacyManifests":{"NSPrivacyAccessedAPITypes":[{"NSPrivacyAccessedAPIType":"NSPrivacyAccessedAPICategoryUserDefaults","NSPrivacyAccessedAPITypeReasons":["CA92.1"]}],"NSPrivacyCollectedDataTypes":[],"NSPrivacyTracking":false,"NSPrivacyTrackingDomains":[]},"supportsTablet":true},"name":"AURA-9","orientation":"portrait","scheme":"aura9","slug":"aura-9","splash":{"backgroundColor":"#0b1020","image":"./assets/splash-icon.png","resizeMode":"contain"},"userInterfaceStyle":"dark","version":"1.0.0","web":{"bundler":"metro","favicon":"./assets/favicon.png","output":"single"}}}
+{
+  "expo": {
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0b1020",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "package": "br.com.aura9.app",
+      "versionCode": 2
+    },
+    "experiments": {
+      "baseUrl": "/aura-9"
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "buildNumber": "2",
+      "bundleIdentifier": "br.com.aura9.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": []
+      },
+      "supportsTablet": true
+    },
+    "name": "AURA-9",
+    "orientation": "portrait",
+    "scheme": "aura9",
+    "slug": "aura-9",
+    "splash": {
+      "backgroundColor": "#0b1020",
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain"
+    },
+    "userInterfaceStyle": "dark",
+    "version": "1.0.1",
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    }
+  }
+}
